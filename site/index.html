@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bug Bounty Hunter — Professional Security Research Framework</title>
+<meta name="description" content="The professional bug bounty framework trusted by hunters worldwide. Automated recon, AI-powered analysis, professional templates.">
+<meta property="og:title" content="Bug Bounty Hunter Framework">
+<meta property="og:description" content="From zero to your first critical — automated, structured, and battle-tested.">
+<meta property="og:type" content="website">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg:       #050a0f;
+  --surface:  #0c1520;
+  --surface2: #0f1e2d;
+  --border:   #1a2d42;
+  --green:    #00e87a;
+  --blue:     #0ea5e9;
+  --cyan:     #22d3ee;
+  --red:      #f43f5e;
+  --orange:   #fb923c;
+  --text:     #d4e4f0;
+  --muted:    #5d7a96;
+  --font-display: 'Syne', sans-serif;
+  --font-mono:    'DM Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  overflow-x: hidden;
+}
+
+/* ── Grid background ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,232,122,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,232,122,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Glow orbs ── */
+.orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(120px);
+  opacity: 0.12;
+  pointer-events: none;
+  z-index: 0;
+  animation: drift 20s ease-in-out infinite;
+}
+.orb-1 { width: 600px; height: 600px; background: var(--green); top: -200px; left: -100px; animation-delay: 0s; }
+.orb-2 { width: 500px; height: 500px; background: var(--blue); bottom: -150px; right: -100px; animation-delay: -10s; }
+.orb-3 { width: 400px; height: 400px; background: var(--cyan); top: 50%; left: 50%; transform: translate(-50%,-50%); animation-delay: -5s; }
+
+@keyframes drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(30px, -30px) scale(1.05); }
+  66% { transform: translate(-20px, 20px) scale(0.95); }
+}
+
+/* ── Nav ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1rem 2rem;
+  background: rgba(5, 10, 15, 0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  z-index: 100;
+}
+.nav-logo {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: var(--green);
+  text-decoration: none;
+  letter-spacing: -0.02em;
+}
+.nav-logo span { color: var(--muted); }
+.nav-links { display: flex; gap: 2rem; list-style: none; }
+.nav-links a { color: var(--muted); text-decoration: none; font-size: 0.85rem; transition: color 0.2s; }
+.nav-links a:hover { color: var(--text); }
+.nav-cta {
+  background: var(--green); color: #000;
+  padding: 0.5rem 1.25rem; border-radius: 4px;
+  font-weight: 500; font-size: 0.85rem;
+  text-decoration: none; transition: opacity 0.2s;
+}
+.nav-cta:hover { opacity: 0.85; }
+
+/* ── Hero ── */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 8rem 2rem 4rem;
+  text-align: center;
+  z-index: 1;
+}
+
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  border: 1px solid var(--border); border-radius: 999px;
+  padding: 0.35rem 1rem; font-size: 0.75rem;
+  color: var(--muted); margin-bottom: 2rem;
+  background: rgba(12, 21, 32, 0.8);
+  animation: fadeUp 0.6s ease forwards;
+}
+.hero-tag .dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--green);
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.8); }
+}
+
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 8vw, 6.5rem);
+  font-weight: 800;
+  line-height: 1.0;
+  letter-spacing: -0.04em;
+  margin-bottom: 1.5rem;
+  animation: fadeUp 0.6s 0.1s ease forwards;
+  opacity: 0;
+}
+.hero-title .line-1 { display: block; color: var(--text); }
+.hero-title .line-2 {
+  display: block;
+  background: linear-gradient(90deg, var(--green), var(--cyan));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-sub {
+  font-size: 1.1rem; color: var(--muted);
+  max-width: 560px; line-height: 1.7;
+  margin-bottom: 2.5rem;
+  animation: fadeUp 0.6s 0.2s ease forwards; opacity: 0;
+}
+
+.hero-actions {
+  display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
+  animation: fadeUp 0.6s 0.3s ease forwards; opacity: 0;
+}
+.btn-primary {
+  background: var(--green); color: #000;
+  padding: 0.85rem 2rem; border-radius: 6px;
+  font-family: var(--font-mono); font-weight: 500; font-size: 0.9rem;
+  text-decoration: none; transition: all 0.2s;
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,232,122,0.3); }
+.btn-secondary {
+  border: 1px solid var(--border); color: var(--text);
+  padding: 0.85rem 2rem; border-radius: 6px;
+  font-family: var(--font-mono); font-size: 0.9rem;
+  text-decoration: none; transition: all 0.2s;
+  background: rgba(12, 21, 32, 0.6);
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.btn-secondary:hover { border-color: var(--green); color: var(--green); transform: translateY(-2px); }
+
+/* Terminal */
+.terminal-wrapper {
+  width: 100%; max-width: 680px; margin-top: 4rem;
+  animation: fadeUp 0.6s 0.4s ease forwards; opacity: 0;
+}
+.terminal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px; overflow: hidden;
+  box-shadow: 0 40px 100px rgba(0,0,0,0.6), 0 0 0 1px rgba(0,232,122,0.05);
+}
+.terminal-header {
+  background: var(--surface2);
+  padding: 0.75rem 1rem;
+  display: flex; align-items: center; gap: 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.dot-red { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; }
+.dot-yellow { width: 12px; height: 12px; border-radius: 50%; background: #febc2e; }
+.dot-green { width: 12px; height: 12px; border-radius: 50%; background: #28c840; }
+.terminal-title { color: var(--muted); font-size: 0.75rem; margin-left: auto; margin-right: auto; }
+.terminal-body { padding: 1.5rem; font-size: 0.82rem; line-height: 1.7; }
+.t-line { display: flex; gap: 0.5rem; margin-bottom: 0.2rem; }
+.t-prompt { color: var(--green); user-select: none; }
+.t-cmd { color: var(--text); }
+.t-output { color: var(--muted); padding-left: 1rem; }
+.t-success { color: var(--green); }
+.t-warn { color: var(--orange); }
+.t-error { color: var(--red); }
+.t-cursor {
+  display: inline-block; width: 8px; height: 15px;
+  background: var(--green); vertical-align: middle;
+  animation: blink 1s step-end infinite; margin-left: 2px;
+}
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Stats bar ── */
+.stats-bar {
+  position: relative; z-index: 1;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 2rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0;
+}
+.stat-item {
+  text-align: center; padding: 1rem;
+  border-right: 1px solid var(--border);
+}
+.stat-item:last-child { border-right: none; }
+.stat-num {
+  font-family: var(--font-display);
+  font-size: 2.5rem; font-weight: 800;
+  color: var(--green); display: block; line-height: 1;
+}
+.stat-label { color: var(--muted); font-size: 0.8rem; margin-top: 0.5rem; }
+
+/* ── Sections ── */
+section {
+  position: relative; z-index: 1;
+  padding: 6rem 2rem;
+  max-width: 1200px; margin: 0 auto;
+}
+.section-tag {
+  font-size: 0.75rem; color: var(--green);
+  letter-spacing: 0.15em; text-transform: uppercase;
+  margin-bottom: 0.75rem;
+}
+.section-title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 800; letter-spacing: -0.03em;
+  margin-bottom: 1rem; color: var(--text);
+}
+.section-sub { color: var(--muted); max-width: 560px; line-height: 1.7; font-size: 0.95rem; }
+
+/* Feature grid */
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem; margin-top: 3rem;
+}
+.feature-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px; padding: 1.75rem;
+  transition: all 0.3s;
+}
+.feature-card:hover {
+  border-color: var(--green);
+  transform: translateY(-4px);
+  box-shadow: 0 20px 60px rgba(0,232,122,0.08);
+}
+.feature-icon { font-size: 1.75rem; margin-bottom: 1rem; }
+.feature-title {
+  font-family: var(--font-display); font-weight: 700;
+  font-size: 1.1rem; margin-bottom: 0.75rem; color: var(--text);
+}
+.feature-desc { color: var(--muted); font-size: 0.85rem; line-height: 1.7; }
+
+/* Roadmap */
+.roadmap-timeline { margin-top: 3rem; position: relative; }
+.roadmap-timeline::before {
+  content: ''; position: absolute;
+  left: 20px; top: 0; bottom: 0;
+  width: 1px; background: var(--border);
+}
+.phase {
+  padding: 0 0 3rem 4rem;
+  position: relative;
+}
+.phase::before {
+  content: attr(data-n);
+  position: absolute; left: 0; top: 0;
+  width: 40px; height: 40px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.8rem; color: var(--green);
+  font-family: var(--font-display); font-weight: 700;
+  z-index: 1;
+}
+.phase-title {
+  font-family: var(--font-display); font-weight: 700;
+  font-size: 1.2rem; color: var(--text); margin-bottom: 0.5rem;
+}
+.phase-sub { color: var(--muted); font-size: 0.85rem; margin-bottom: 1rem; }
+.phase-items { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.phase-item {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 4px; padding: 0.3rem 0.75rem;
+  font-size: 0.78rem; color: var(--text);
+}
+
+/* Code block */
+.code-block {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px; overflow: hidden;
+  margin: 1.5rem 0;
+}
+.code-header {
+  background: var(--surface2);
+  padding: 0.6rem 1rem;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+.code-lang { color: var(--muted); font-size: 0.75rem; }
+.code-body { padding: 1.25rem; font-size: 0.82rem; line-height: 1.7; overflow-x: auto; }
+.code-body .k { color: var(--cyan); }
+.code-body .s { color: var(--green); }
+.code-body .c { color: var(--muted); font-style: italic; }
+.code-body .p { color: var(--orange); }
+
+/* Sponsor section */
+.sponsor-section {
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 3rem;
+  margin: 2rem 0;
+}
+.sponsor-tiers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem; margin-top: 2rem;
+}
+.sponsor-tier {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px; padding: 1.5rem;
+  transition: all 0.2s;
+}
+.sponsor-tier:hover { border-color: var(--green); }
+.tier-icon { font-size: 1.75rem; margin-bottom: 0.75rem; }
+.tier-name { font-family: var(--font-display); font-weight: 700; margin-bottom: 0.25rem; }
+.tier-price { color: var(--green); font-size: 1.1rem; margin-bottom: 0.75rem; }
+.tier-desc { color: var(--muted); font-size: 0.8rem; line-height: 1.6; }
+.sponsor-cta { margin-top: 2rem; display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+/* Footer */
+footer {
+  position: relative; z-index: 1;
+  border-top: 1px solid var(--border);
+  padding: 2rem;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 1rem;
+  color: var(--muted); font-size: 0.8rem;
+}
+footer a { color: var(--muted); text-decoration: none; }
+footer a:hover { color: var(--text); }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .stats-bar { grid-template-columns: repeat(2, 1fr); }
+  .stat-item { border-right: none; border-bottom: 1px solid var(--border); }
+  .roadmap-timeline::before { display: none; }
+  .phase { padding-left: 0; padding-top: 3rem; }
+  .phase::before { top: 0; left: 0; }
+}
+</style>
+</head>
+<body>
+
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">bb<span>/</span>hunter</a>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#roadmap">Roadmap</a></li>
+    <li><a href="#tools">Tools</a></li>
+    <li><a href="#sponsors">Sponsors</a></li>
+    <li><a href="https://github.com/kapellirohith/bugbounty-hunter">GitHub</a></li>
+  </ul>
+  <a href="https://github.com/kapellirohith/bugbounty-hunter" class="nav-cta">⭐ Star on GitHub</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">
+    <span class="dot"></span>
+    v1.0.0 — Open Source &amp; Free
+  </div>
+  <h1 class="hero-title">
+    <span class="line-1">Professional</span>
+    <span class="line-2">Bug Bounty</span>
+    <span class="line-1">Framework</span>
+  </h1>
+  <p class="hero-sub">
+    From your first subdomain to your first critical — automated recon, AI-powered analysis,
+    and battle-tested templates in one open-source toolkit.
+  </p>
+  <div class="hero-actions">
+    <a href="https://github.com/kapellirohith/bugbounty-hunter" class="btn-primary">
+      → Get Started
+    </a>
+    <a href="#roadmap" class="btn-secondary">
+      📖 View Roadmap
+    </a>
+  </div>
+
+  <div class="terminal-wrapper">
+    <div class="terminal">
+      <div class="terminal-header">
+        <span class="dot-red"></span>
+        <span class="dot-yellow"></span>
+        <span class="dot-green"></span>
+        <span class="terminal-title">bugbounty-hunter — bash</span>
+      </div>
+      <div class="terminal-body">
+        <div class="t-line">
+          <span class="t-prompt">$</span>
+          <span class="t-cmd">git clone https://github.com/kapellirohith/bugbounty-hunter</span>
+        </div>
+        <div class="t-output">Cloning into 'bugbounty-hunter'...</div>
+        <div class="t-line" style="margin-top:0.75rem">
+          <span class="t-prompt">$</span>
+          <span class="t-cmd">python scripts/recon/full_recon.py --target example.com --passive</span>
+        </div>
+        <div class="t-output t-success">✓  Subfinder: 87 subdomains</div>
+        <div class="t-output t-success">✓  crt.sh: 124 unique entries</div>
+        <div class="t-output t-success">✓  HTTPx: 43 live hosts</div>
+        <div class="t-output t-warn">⚠  Nuclei: 2 HIGH, 5 MEDIUM findings</div>
+        <div class="t-output t-success">✓  Report → results/example.com/report.html</div>
+        <div class="t-line" style="margin-top:0.75rem">
+          <span class="t-prompt">$</span>
+          <span class="t-cmd">python tools/ai/assistant.py</span>
+        </div>
+        <div class="t-output t-success">✓  Ollama connected · Model: qwen3:14b</div>
+        <div class="t-line">
+          <span class="t-prompt" style="color:var(--cyan)">bb-hunter ›</span>
+          <span class="t-cmd">/analyze IDOR on /api/v1/users/{"{id}"}/profile</span>
+        </div>
+        <div class="t-output" style="color:var(--text)">Type: IDOR / Broken Access Control (CWE-639)</div>
+        <div class="t-output" style="color:var(--orange)">Severity: HIGH · CVSS: 8.1</div>
+        <div class="t-line">
+          <span class="t-prompt" style="color:var(--cyan)">bb-hunter ›</span>
+          <span class="t-cursor"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <span class="stat-num">6+</span>
+    <div class="stat-label">Months of curriculum</div>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num">15+</span>
+    <div class="stat-label">Automation scripts</div>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num">10k+</span>
+    <div class="stat-label">Training writeups</div>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num">100%</span>
+    <div class="stat-label">Local AI — no data sent</div>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num">MIT</span>
+    <div class="stat-label">Open source license</div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="section-tag">// capabilities</div>
+  <h2 class="section-title">Everything you need to hunt.</h2>
+  <p class="section-sub">Built from real-world bug bounty experience. No fluff — every feature solves a real problem hunters face.</p>
+
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">🔍</div>
+      <div class="feature-title">Automated Recon Pipeline</div>
+      <div class="feature-desc">9-stage pipeline: subdomain enumeration → HTTP probing → screenshots → JS analysis → secret scanning → Nuclei scanning → HTML report. One command.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🤖</div>
+      <div class="feature-title">Local AI Assistant</div>
+      <div class="feature-desc">Powered by Ollama. Classifies findings, estimates CVSS, writes reports, suggests attack chains. 100% offline — your findings never leave your machine.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📄</div>
+      <div class="feature-title">Professional Templates</div>
+      <div class="feature-desc">6 severity-tiered report templates aligned with HackerOne and Bugcrowd submission standards. Used by hunters earning $10k+ per report.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🗺️</div>
+      <div class="feature-title">Structured Curriculum</div>
+      <div class="feature-desc">6-month learning roadmap built from real experience. No guesswork — exactly what to study, in what order, with curated labs at each stage.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🧠</div>
+      <div class="feature-title">Model Fine-Tuning</div>
+      <div class="feature-desc">Train your own bug bounty AI on 10,000+ public HackerOne disclosures. Dataset scraper, cleaner, and Unsloth training pipeline included.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🐳</div>
+      <div class="feature-title">Docker Ready</div>
+      <div class="feature-desc">Full Docker setup. Pull the image, mount a results directory, run recon — no installation required. CI/CD friendly.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section id="roadmap">
+  <div class="section-tag">// learning path</div>
+  <h2 class="section-title">The 6-Month Roadmap.</h2>
+  <p class="section-sub">Follow this in order. Every phase builds on the previous one. Skip nothing in the first 3 months.</p>
+
+  <div class="roadmap-timeline">
+    <div class="phase" data-n="0">
+      <div class="phase-title">Phase 0 — Foundations</div>
+      <div class="phase-sub">Weeks 1–3 · Before you touch a single tool, understand the web.</div>
+      <div class="phase-items">
+        <span class="phase-item">HTTP/1.1 Protocol</span>
+        <span class="phase-item">DNS &amp; TLS</span>
+        <span class="phase-item">Cookies &amp; Sessions</span>
+        <span class="phase-item">Burp Suite Setup</span>
+        <span class="phase-item">Browser DevTools</span>
+      </div>
+    </div>
+    <div class="phase" data-n="1">
+      <div class="phase-title">Phase 1 — Core Vulnerabilities</div>
+      <div class="phase-sub">Weeks 4–12 · PortSwigger Web Security Academy, every lab.</div>
+      <div class="phase-items">
+        <span class="phase-item">SQL Injection</span>
+        <span class="phase-item">XSS (all types)</span>
+        <span class="phase-item">CSRF</span>
+        <span class="phase-item">IDOR / BAC</span>
+        <span class="phase-item">SSRF</span>
+        <span class="phase-item">XXE</span>
+        <span class="phase-item">OAuth Flaws</span>
+        <span class="phase-item">Business Logic</span>
+      </div>
+    </div>
+    <div class="phase" data-n="2">
+      <div class="phase-title">Phase 2 — Recon Mastery</div>
+      <div class="phase-sub">Weeks 13–16 · Find the attack surface others miss.</div>
+      <div class="phase-items">
+        <span class="phase-item">Subfinder + Amass</span>
+        <span class="phase-item">JavaScript Analysis</span>
+        <span class="phase-item">Parameter Discovery</span>
+        <span class="phase-item">Google Dorking</span>
+        <span class="phase-item">GitHub Recon</span>
+        <span class="phase-item">Shodan</span>
+      </div>
+    </div>
+    <div class="phase" data-n="3">
+      <div class="phase-title">Phase 3 — First Programs</div>
+      <div class="phase-sub">Week 17+ · You're ready. Start on HackerOne or Bugcrowd.</div>
+      <div class="phase-items">
+        <span class="phase-item">HackerOne</span>
+        <span class="phase-item">Bugcrowd</span>
+        <span class="phase-item">YesWeHack</span>
+        <span class="phase-item">Intigriti</span>
+        <span class="phase-item">Report Writing</span>
+      </div>
+    </div>
+    <div class="phase" data-n="4">
+      <div class="phase-title">Phase 4 — Specialize</div>
+      <div class="phase-sub">Month 5–6+ · Pick your niche and go deep.</div>
+      <div class="phase-items">
+        <span class="phase-item">API Security</span>
+        <span class="phase-item">Mobile (Android/iOS)</span>
+        <span class="phase-item">Cloud Misconfigs</span>
+        <span class="phase-item">Smart Contracts</span>
+        <span class="phase-item">OAuth / SSO</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUICK START -->
+<section id="tools">
+  <div class="section-tag">// quick start</div>
+  <h2 class="section-title">Up in 3 commands.</h2>
+
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">bash</span></div>
+    <div class="code-body">
+<span class="c"># Clone the repository</span>
+<span class="k">git</span> <span class="s">clone</span> https://github.com/kapellirohith/bugbounty-hunter.git
+<span class="k">cd</span> bugbounty-hunter
+
+<span class="c"># Install all recon tools (requires Go)</span>
+<span class="k">bash</span> tools/setup/install_tools.sh
+
+<span class="c"># Run your first recon (passive mode, no active scanning)</span>
+<span class="k">python</span> scripts/recon/full_recon.py <span class="p">--target</span> <span class="s">example.com</span> <span class="p">--passive</span>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">bash — AI Assistant</span></div>
+    <div class="code-body">
+<span class="c"># Start the AI assistant (requires Ollama)</span>
+<span class="k">ollama</span> pull qwen3:14b
+<span class="k">python</span> tools/ai/assistant.py
+
+<span class="c"># Example session:</span>
+<span class="p">bb-hunter ›</span> <span class="s">/analyze</span> Found IDOR at /api/orders/{"{user_id}"}/details
+<span class="p">bb-hunter ›</span> <span class="s">/cvss</span> Unauthenticated access to all user orders
+<span class="p">bb-hunter ›</span> <span class="s">/report</span> IDOR allows reading any user's order history
+    </div>
+  </div>
+</section>
+
+<!-- SPONSORS -->
+<section id="sponsors">
+  <div class="sponsor-section">
+    <div class="section-tag">// support the project</div>
+    <h2 class="section-title">Help keep this free.</h2>
+    <p class="section-sub" style="margin: 0 auto; text-align: center;">
+      This framework is 100% free and open source. Sponsors keep it maintained and growing.
+      If it helped you land a bounty, consider giving back.
+    </p>
+
+    <div class="sponsor-tiers">
+      <div class="sponsor-tier">
+        <div class="tier-icon">☕</div>
+        <div class="tier-name">Backer</div>
+        <div class="tier-price">$5/mo</div>
+        <div class="tier-desc">Your name in the README contributors list.</div>
+      </div>
+      <div class="sponsor-tier">
+        <div class="tier-icon">🥉</div>
+        <div class="tier-name">Bronze</div>
+        <div class="tier-price">$25/mo</div>
+        <div class="tier-desc">Name + link in README sponsors section.</div>
+      </div>
+      <div class="sponsor-tier">
+        <div class="tier-icon">🥈</div>
+        <div class="tier-name">Silver</div>
+        <div class="tier-price">$100/mo</div>
+        <div class="tier-desc">Logo in README + early access to new features.</div>
+      </div>
+      <div class="sponsor-tier">
+        <div class="tier-icon">🥇</div>
+        <div class="tier-name">Gold</div>
+        <div class="tier-price">$500/mo</div>
+        <div class="tier-desc">Logo on website + acknowledgment in all releases.</div>
+      </div>
+    </div>
+
+    <div class="sponsor-cta">
+      <a href="https://github.com/sponsors/kapellirohith" class="btn-primary">💖 Sponsor on GitHub</a>
+      <a href="https://opencollective.com/bugbounty-hunter" class="btn-secondary">Open Collective</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span>© 2025 Kapelli Rohith · MIT License · Built at SRM University, India 🇮🇳</span>
+  <div style="display:flex;gap:1.5rem">
+    <a href="https://github.com/kapellirohith/bugbounty-hunter">GitHub</a>
+    <a href="https://linkedin.com/in/kapelli-rohith-2789a1316">LinkedIn</a>
+    <a href="https://twitter.com/kapellirohith">Twitter</a>
+  </div>
+  <span style="color:var(--red);font-size:0.75rem">⚠ Authorized testing only.</span>
+</footer>
+
+<script>
+// Intersection observer for scroll animations
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.style.opacity = '1';
+      e.target.style.transform = 'translateY(0)';
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.feature-card, .phase, .stat-item').forEach(el => {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(20px)';
+  el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+  observer.observe(el);
+});
+
+// Typing effect for terminal
+const lines = document.querySelectorAll('.t-output');
+lines.forEach((line, i) => {
+  line.style.opacity = '0';
+  setTimeout(() => {
+    line.style.transition = 'opacity 0.3s';
+    line.style.opacity = '1';
+  }, 1200 + i * 400);
+});
+</script>
+</body>
+</html>

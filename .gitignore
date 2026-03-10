@@ -1,0 +1,39 @@
+# Results & outputs
+results/
+output/
+*.log
+
+# Sensitive
+.env
+*.key
+*.pem
+secrets.json
+config.local.*
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/settings.json
+.idea/
+*.swp
+
+# Model checkpoints (large files)
+model/checkpoints/
+model/data/*.jsonl

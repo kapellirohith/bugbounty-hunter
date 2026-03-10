@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  recon:
+    build:
+      context: ../..
+      dockerfile: tools/docker/Dockerfile
+    volumes:
+      - ./results:/app/results
+    environment:
+      - PYTHONUNBUFFERED=1
+    command: scripts/recon/full_recon.py --help
+
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - ollama_data:/root/.ollama
+    ports:
+      - "11434:11434"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  assistant:
+    build:
+      context: ../..
+      dockerfile: tools/docker/Dockerfile
+    depends_on:
+      - ollama
+    environment:
+      - OLLAMA_BASE_URL=http://ollama:11434
+    command: tools/ai/assistant.py
+
+volumes:
+  ollama_data:
